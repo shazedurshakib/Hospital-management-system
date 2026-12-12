@@ -1,0 +1,94 @@
+import SSLCommerzPayment from "sslcommerz-lts";
+import Invoice from "../models/Invoice.js";
+
+export const initPayment = async (req, res) => {
+  try {
+    const { invoiceId } = req.body;
+    const invoice = await Invoice.findById(invoiceId);
+
+    if (!invoice) return res.status(404).json({ message: "Invoice not found" });
+    if (invoice.status === "Paid") return res.status(400).json({ message: "Invoice already paid" });
+
+    const tran_id = `HMS_INV_${invoice._id}_${Date.now()}`;
+
+    const data = {
+      total_amount: invoice.amount,
+      currency: "BDT",
+      tran_id: tran_id,
+      success_url: `http://localhost:5000/api/payment/success/${tran_id}`, 
+      fail_url: `http://localhost:5000/api/payment/fail/${tran_id}`,
+      cancel_url: `http://localhost:5000/api/payment/cancel/${tran_id}`,
+      ipn_url: `http://localhost:5000/api/payment/ipn`,
+      shipping_method: "NO", 
+      product_name: invoice.description || "Hospital Service",
+      product_category: "Healthcare",
+      product_profile: "general",
+      cus_name: req.user.name,
+      cus_email: req.user.email,
+      cus_add1: "Dhaka",
+      cus_city: "Dhaka",
+      cus_state: "Dhaka",
+      cus_postcode: "1000",
+      cus_country: "Bangladesh",
+      cus_phone: "01711111111",
+      cus_fax: "01711111111",
+      ship_name: req.user.name, 
+      ship_add1: "Dhaka",
+      ship_city: "Dhaka",
+      ship_state: "Dhaka", 
+      ship_postcode: "1000",
+      ship_country: "Bangladesh",
+    };
+
+    const sslcz = new SSLCommerzPayment(process.env.STORE_ID, process.env.STORE_PASSWD, false);
+    const apiResponse = await sslcz.init(data);
+
+    if (apiResponse?.GatewayPageURL) {
+      invoice.transactionId = tran_id; 
+      await invoice.save();
+      return res.status(200).json({ url: apiResponse.GatewayPageURL });
+    } else {
+      console.log("SSLCommerz Exact Error:", apiResponse);
+      return res.status(400).json({ 
+        message: apiResponse.failedreason || "Failed to generate payment URL",
+      });
+    }
+  } catch (error) {
+    // ⬇️ catch ব্লকটি এখন সঠিক জায়গায় আছে
+    console.error("SSLCommerz Init Error:", error);
+    
+    if (error.code === 'ETIMEDOUT' || error.name === 'FetchError') {
+      return res.status(500).json({ 
+        message: "Network Error: Unable to connect to SSLCommerz. Please try using Mobile Hotspot." 
+      });
+    }
+    
+    res.status(500).json({ message: "Payment initialization failed" });
+  }
+};
+
+export const paymentSuccess = async (req, res) => {
+  const { tran_id } = req.params;
+  try {
+    const invoice = await Invoice.findOne({ transactionId: tran_id });
+    if (!invoice) return res.redirect(`http://localhost:5173/app/billing?status=failed`);
+
+    invoice.status = "Paid";
+    await invoice.save();
+    res.redirect(`http://localhost:5173/app/billing?status=success`);
+  } catch (error) {
+    res.redirect(`http://localhost:5173/app/billing?status=failed`);
+  }
+};
+
+export const paymentFail = async (req, res) => {
+  res.redirect(`http://localhost:5173/app/billing?status=failed`);
+};
+
+export const paymentCancel = async (req, res) => {
+  res.redirect(`http://localhost:5173/app/billing?status=cancelled`);
+};
+
+export const paymentIPN = async (req, res) => {
+  res.status(200).send("IPN Received");
+};

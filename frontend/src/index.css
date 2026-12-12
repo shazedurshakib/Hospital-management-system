@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { 
+    /* Dark Navy to Teal Gradient Background */
+    @apply bg-gradient-to-br from-[#0B1120] via-[#0F172A] to-[#0F766E] text-white antialiased min-h-screen; 
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500 hover:bg-teal-400 px-4 py-2.5 text-sm font-medium text-white transition active:scale-[.98] disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder-slate-500 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/30;
+  }
+  /* Glassmorphism Card */
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-5 shadow-xl text-white;
+  }
+}
