@@ -4,19 +4,22 @@ import { useAuth } from "../context/AuthContext";
 
 export default function SuperAdminPanel() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState("doctor"); // doctor, nurse, patient
+  const [activeTab, setActiveTab] = useState("doctor"); 
   const [usersList, setUsersList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
+  const [isError, setIsError] = useState(false);
 
-  // নতুন ইউজার ফর্মের স্টেট (⬇️ specialty যুক্ত করা হলো)
+  // ⬇️ ভেরিয়েবলে লিংকটি সেট করে নিলাম ⬇️
+  const API_BASE_URL = "https://hms-backend-yh4s.onrender.com"; 
+
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "doctor", specialty: "" });
 
   // ইউজার লিস্ট লোড করা
   const fetchUsers = async (role) => {
     setLoading(true);
     try {
-      const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/admin/users?role=${role}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users?role=${role}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       if (res.ok) setUsersList(await res.json());
@@ -35,22 +38,29 @@ export default function SuperAdminPanel() {
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setMsg("");
+    setIsError(false);
+    
     try {
-      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/users", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
         body: JSON.stringify({ ...form, role: activeTab }), 
       });
+      
       const data = await res.json();
+      
       if (res.ok) {
         setMsg(`${activeTab.toUpperCase()} created successfully!`);
-        setForm({ name: "", email: "", password: "", role: activeTab, specialty: "" }); // ফর্ম রিসেট
+        setForm({ name: "", email: "", password: "", role: activeTab, specialty: "" }); 
         fetchUsers(activeTab); 
       } else {
-        setMsg(data.message || "Failed to create user");
+        setIsError(true);
+        setMsg(data.message || "Failed to create user. Check if email already exists.");
       }
     } catch (err) {
-      console.error(err);
+      console.error("CREATE USER ERROR:", err);
+      setIsError(true);
+      setMsg("Network Error: Server might be waking up. Please wait a moment and try again.");
     }
   };
 
@@ -58,7 +68,7 @@ export default function SuperAdminPanel() {
   const handleDeleteUser = async (id) => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
     try {
-      const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/admin/users/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${user.token}` },
       });
@@ -74,10 +84,14 @@ export default function SuperAdminPanel() {
         <ShieldPlus className="h-6 w-6 text-rose-500" /> Super Admin Dashboard
       </h1>
 
-      {msg && <div className="bg-emerald-500/20 text-emerald-400 p-3 rounded-xl border border-emerald-500/30 text-sm">{msg}</div>}
+      {/* ⬇️ সাকসেস বা এরর মেসেজ সুন্দরভাবে দেখানোর ব্যবস্থা ⬇️ */}
+      {msg && (
+        <div className={`p-3 rounded-xl border text-sm ${isError ? "bg-rose-500/20 text-rose-400 border-rose-500/30" : "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"}`}>
+          {msg}
+        </div>
+      )}
 
       <div className="grid gap-6 md:grid-cols-3">
-        {/* ⬅️ বাম দিক: নতুন ইউজার তৈরি করার ফর্ম */}
         <form onSubmit={handleCreateUser} className="card space-y-4 h-fit">
           <h2 className="font-semibold flex items-center gap-2 text-white">
             <UserPlus className="h-4 w-4 text-teal-400" /> Add New {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
@@ -86,7 +100,6 @@ export default function SuperAdminPanel() {
           <input required type="email" className="input" placeholder="Email Address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <input required type="password" className="input" placeholder="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           
-          {/* ⬇️ ডাক্তার সিলেক্ট করলে স্পেশালিটির ঘর দেখাবে */}
           {activeTab === "doctor" && (
             <input required className="input" placeholder="Specialty (e.g., Cardiology)" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} />
           )}
@@ -94,7 +107,6 @@ export default function SuperAdminPanel() {
           <button className="btn-primary w-full">Create Account</button>
         </form>
 
-        {/* ➡️ ডান দিক: ইউজার লিস্ট এবং ট্যাব */}
         <div className="card md:col-span-2">
           <div className="flex gap-2 border-b border-white/10 pb-4 mb-4">
             {["doctor", "nurse", "patient"].map((role) => (
