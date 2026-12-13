@@ -15,7 +15,7 @@ export const initPayment = async (req, res) => {
       total_amount: invoice.amount,
       currency: "BDT",
       tran_id: tran_id,
-      // ⬇️ লোকালহোস্টের বদলে Render-এর লাইভ লিংক বসানো হলো ⬇️
+      // ⬇️ পেমেন্ট শেষে Render (ব্যাকএন্ড) সার্ভারে ফিরে আসবে ⬇️
       success_url: `https://hms-backend-yh4s.onrender.com/api/payment/success/${tran_id}`, 
       fail_url: `https://hms-backend-yh4s.onrender.com/api/payment/fail/${tran_id}`,
       cancel_url: `https://hms-backend-yh4s.onrender.com/api/payment/cancel/${tran_id}`,
@@ -71,23 +71,27 @@ export const paymentSuccess = async (req, res) => {
   const { tran_id } = req.params;
   try {
     const invoice = await Invoice.findOne({ transactionId: tran_id });
-    // ⬇️ এখানে ফ্রন্টএন্ডের লাইভ লিংক (Vercel) বসাতে হবে। আপাতত লোকালহোস্ট রাখা হলো। ⬇️
-    if (!invoice) return res.redirect(`http://localhost:5173/app/billing?status=failed`);
+    
+    // ⬇️ Vercel (ফ্রন্টএন্ড) এর সঠিক লিংক ⬇️
+    if (!invoice) return res.redirect(`https://hospital-management-system-2liqaiohq-sazedur.vercel.app/app/billing?status=failed`);
 
     invoice.status = "Paid";
     await invoice.save();
-    res.redirect(`http://localhost:5173/app/billing?status=success`);
+    // ⬇️ সঠিক বানান: status=success ⬇️
+    res.redirect(`https://hospital-management-system-2liqaiohq-sazedur.vercel.app/app/billing?status=success`);
   } catch (error) {
-    res.redirect(`http://localhost:5173/app/billing?status=failed`);
+    res.redirect(`https://hospital-management-system-2liqaiohq-sazedur.vercel.app/app/billing?status=failed`);
   }
 };
 
 export const paymentFail = async (req, res) => {
-  res.redirect(`http://localhost:5173/app/billing?status=failed`);
+  // ⬇️ সঠিক বানান: status=failed ⬇️
+  res.redirect(`https://hospital-management-system-2liqaiohq-sazedur.vercel.app/app/billing?status=failed`);
 };
 
 export const paymentCancel = async (req, res) => {
-  res.redirect(`http://localhost:5173/app/billing?status=cancelled`);
+  // ⬇️ সঠিক বানান: status=cancelled ⬇️
+  res.redirect(`https://hospital-management-system-2liqaiohq-sazedur.vercel.app/app/billing?status=cancelled`);
 };
 
 export const paymentIPN = async (req, res) => {
