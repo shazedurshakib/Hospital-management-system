@@ -12,7 +12,7 @@ export default function Records() {
   useEffect(() => {
     const fetchRecords = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:5000/api/records", {
+        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/records", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
@@ -128,7 +128,7 @@ export default function Records() {
                         {selectedRecord.images.map((img, idx) => (
                           <div key={idx} className="border border-slate-200 rounded-lg overflow-hidden">
                             <img 
-                              src={`http://127.0.0.1:5000${img}`} 
+                              src={`http://hms-backend-yh4s.onrender.com${img}`} 
                               alt="Report" 
                               crossOrigin="anonymous"
                               className="w-full h-auto object-cover"

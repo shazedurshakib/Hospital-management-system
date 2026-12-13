@@ -27,7 +27,7 @@ export default function Appointments() {
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:5000/api/appointments", {
+        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) setList(await res.json());
@@ -42,7 +42,7 @@ export default function Appointments() {
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:5000/api/appointments/doctors", {
+        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments/doctors", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
@@ -75,7 +75,7 @@ export default function Appointments() {
       
       setCheckingSlots(true);
       try {
-        const res = await fetch(`http://127.0.0.1:5000/api/appointments/booked-slots?doctor=${encodeURIComponent(form.doctor)}&date=${form.date}`, {
+        const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/appointments/booked-slots?doctor=${encodeURIComponent(form.doctor)}&date=${form.date}`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
@@ -114,7 +114,7 @@ export default function Appointments() {
     if (file) formData.append("reportImage", file);
 
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/appointments", {
+      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments", {
         method: "POST",
         headers: { Authorization: `Bearer ${user.token}` }, 
         body: formData,

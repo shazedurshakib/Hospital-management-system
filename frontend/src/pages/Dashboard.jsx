@@ -20,7 +20,7 @@ export default function Dashboard() {
         const headers = { Authorization: `Bearer ${user.token}` };
 
         // ১. অ্যাপয়েন্টমেন্ট
-        const apptRes = await fetch("http://127.0.0.1:5000/api/appointments", { headers });
+        const apptRes = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments", { headers });
         if (apptRes.ok) {
           const apptData = await apptRes.json();
           setApptCount(apptData.length);
@@ -28,21 +28,21 @@ export default function Dashboard() {
         }
 
         // ২. মেডিকেল রেকর্ডস
-        const recRes = await fetch("http://127.0.0.1:5000/api/records", { headers });
+        const recRes = await fetch("http://hms-backend-yh4s.onrender.com/api/records", { headers });
         if (recRes.ok) {
           const recData = await recRes.json();
           setRecordCount(recData.length);
         }
 
         // ৩. প্রেসক্রিপশন
-        const prescRes = await fetch("http://127.0.0.1:5000/api/prescriptions", { headers });
+        const prescRes = await fetch("http://hms-backend-yh4s.onrender.com/api/prescriptions", { headers });
         if (prescRes.ok) {
           const prescData = await prescRes.json();
           setPrescriptionCount(prescData.length);
         }
 
         // ৪. পেন্ডিং বিল (Unpaid Invoices)
-        const invRes = await fetch("http://127.0.0.1:5000/api/invoices", { headers });
+        const invRes = await fetch("http://hms-backend-yh4s.onrender.com/api/invoices", { headers });
         if (invRes.ok) {
           const invData = await invRes.json();
           // শুধু Unpaid বিলগুলোর টাকা যোগ করা হচ্ছে

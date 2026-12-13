@@ -39,7 +39,7 @@ export default function Billing() {
 
   const fetchInvoices = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/invoices", {
+      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/invoices", {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       if (res.ok) setInvoices(await res.json());
@@ -57,7 +57,7 @@ export default function Billing() {
     setIsPaying(true);
     setError(""); // আগের এরর মুছে ফেলা
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/payment/init", {
+      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/payment/init", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",

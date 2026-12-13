@@ -17,7 +17,7 @@ export default function DoctorPanel() {
   useEffect(() => {
     const fetchDoctorAppts = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:5000/api/admin/doctor-appointments", {
+        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/doctor-appointments", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) setAppointments(await res.json());
@@ -52,7 +52,7 @@ export default function DoctorPanel() {
       }
     }
 
-    const res = await fetch("http://127.0.0.1:5000/api/admin/records", {
+    const res = await fetch("http:///hms-backend-yh4s.onrender.comapi/admin/records", {
       method: "POST",
       headers: { Authorization: `Bearer ${user.token}` },
       body: formData,
@@ -69,7 +69,7 @@ export default function DoctorPanel() {
   // ৩. প্রেসক্রিপশন তৈরি করা
   const handleCreatePrescription = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://127.0.0.1:5000/api/admin/prescriptions", {
+    const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/prescriptions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ 
@@ -87,7 +87,7 @@ export default function DoctorPanel() {
   // ৪. ইনভয়েস তৈরি করা
   const handleCreateInvoice = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://127.0.0.1:5000/api/admin/invoices", {
+    const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/invoices", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ ...invoiceForm, patientId: selectedPatient, patientName: selectedPatientName }),

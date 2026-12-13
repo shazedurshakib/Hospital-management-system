@@ -8,7 +8,7 @@ export default function NursePanel() {
 
   useEffect(() => {
     const fetchPatients = async () => {
-      const res = await fetch("http://127.0.0.1:5000/api/admin/patients", {
+      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/patients", {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       if (res.ok) setPatients(await res.json());

@@ -16,7 +16,7 @@ export default function SuperAdminPanel() {
   const fetchUsers = async (role) => {
     setLoading(true);
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/admin/users?role=${role}`, {
+      const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/admin/users?role=${role}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       if (res.ok) setUsersList(await res.json());
@@ -36,7 +36,7 @@ export default function SuperAdminPanel() {
     e.preventDefault();
     setMsg("");
     try {
-      const res = await fetch("http://127.0.0.1:5000/api/admin/users", {
+      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
         body: JSON.stringify({ ...form, role: activeTab }), 
@@ -58,7 +58,7 @@ export default function SuperAdminPanel() {
   const handleDeleteUser = async (id) => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/admin/users/${id}`, {
+      const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/admin/users/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${user.token}` },
       });

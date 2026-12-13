@@ -15,10 +15,11 @@ export const initPayment = async (req, res) => {
       total_amount: invoice.amount,
       currency: "BDT",
       tran_id: tran_id,
-      success_url: `http://localhost:5000/api/payment/success/${tran_id}`, 
-      fail_url: `http://localhost:5000/api/payment/fail/${tran_id}`,
-      cancel_url: `http://localhost:5000/api/payment/cancel/${tran_id}`,
-      ipn_url: `http://localhost:5000/api/payment/ipn`,
+      // ⬇️ লোকালহোস্টের বদলে Render-এর লাইভ লিংক বসানো হলো ⬇️
+      success_url: `https://hms-backend-yh4s.onrender.com/api/payment/success/${tran_id}`, 
+      fail_url: `https://hms-backend-yh4s.onrender.com/api/payment/fail/${tran_id}`,
+      cancel_url: `https://hms-backend-yh4s.onrender.com/api/payment/cancel/${tran_id}`,
+      ipn_url: `https://hms-backend-yh4s.onrender.com/api/payment/ipn`,
       shipping_method: "NO", 
       product_name: invoice.description || "Hospital Service",
       product_category: "Healthcare",
@@ -54,12 +55,11 @@ export const initPayment = async (req, res) => {
       });
     }
   } catch (error) {
-    // ⬇️ catch ব্লকটি এখন সঠিক জায়গায় আছে
     console.error("SSLCommerz Init Error:", error);
     
     if (error.code === 'ETIMEDOUT' || error.name === 'FetchError') {
       return res.status(500).json({ 
-        message: "Network Error: Unable to connect to SSLCommerz. Please try using Mobile Hotspot." 
+        message: "Network Error: Unable to connect to SSLCommerz." 
       });
     }
     
@@ -71,6 +71,7 @@ export const paymentSuccess = async (req, res) => {
   const { tran_id } = req.params;
   try {
     const invoice = await Invoice.findOne({ transactionId: tran_id });
+    // ⬇️ এখানে ফ্রন্টএন্ডের লাইভ লিংক (Vercel) বসাতে হবে। আপাতত লোকালহোস্ট রাখা হলো। ⬇️
     if (!invoice) return res.redirect(`http://localhost:5173/app/billing?status=failed`);
 
     invoice.status = "Paid";
