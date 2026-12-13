@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { CalendarDays, CheckCircle2, Upload } from "lucide-react";
-import { allSlots } from "../data/mock"; // ⬅️ doctors বাদ দেওয়া হয়েছে
+import { allSlots } from "../data/mock"; 
 import { useAuth } from "../context/AuthContext";
 
 export default function Appointments() {
   const { user } = useAuth();
   const [list, setList] = useState([]);
-  const [doctorsList, setDoctorsList] = useState([]); // ডাক্তারদের লিস্ট রাখার স্টেট
+  const [doctorsList, setDoctorsList] = useState([]); 
   
   const [form, setForm] = useState({ 
     doctor: "", 
@@ -23,11 +23,14 @@ export default function Appointments() {
   const [dynamicBookedSlots, setDynamicBookedSlots] = useState([]);
   const [checkingSlots, setCheckingSlots] = useState(false);
 
+  // ⬇️ Render এর লাইভ লিংক ⬇️
+  const API_BASE_URL = "https://hms-backend-yh4s.onrender.com";
+
   // ১. রোগীর নিজের অ্যাপয়েন্টমেন্ট লোড করা
   useEffect(() => {
     const fetchAppointments = async () => {
       try {
-        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments", {
+        const res = await fetch(`${API_BASE_URL}/api/appointments`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) setList(await res.json());
@@ -38,24 +41,18 @@ export default function Appointments() {
     if (user) fetchAppointments();
   }, [user]);
 
-  // ২. ⬇️ ডাটাবেস থেকে ডাক্তারদের লিস্ট আনা
+  // ২. ডাটাবেস থেকে ডাক্তারদের লিস্ট আনা
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
-        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments/doctors", {
+        const res = await fetch(`${API_BASE_URL}/api/appointments/doctors`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
           const data = await res.json();
           setDoctorsList(data);
-          
-          // যদি লিস্টে ডাক্তার থাকে, তবে প্রথম ডাক্তারকে ডিফল্ট সিলেক্ট করা
           if (data.length > 0) {
-            setForm(prev => ({ 
-              ...prev, 
-              doctor: data[0].name, 
-              specialty: data[0].specialty || "General" 
-            }));
+            setForm(prev => ({ ...prev, doctor: data[0].name, specialty: data[0].specialty || "General" }));
           }
         }
       } catch (err) {
@@ -75,7 +72,7 @@ export default function Appointments() {
       
       setCheckingSlots(true);
       try {
-        const res = await fetch(`http://hms-backend-yh4s.onrender.com/api/appointments/booked-slots?doctor=${encodeURIComponent(form.doctor)}&date=${form.date}`, {
+        const res = await fetch(`${API_BASE_URL}/api/appointments/booked-slots?doctor=${encodeURIComponent(form.doctor)}&date=${form.date}`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
@@ -114,7 +111,7 @@ export default function Appointments() {
     if (file) formData.append("reportImage", file);
 
     try {
-      const res = await fetch("http://hms-backend-yh4s.onrender.com/api/appointments", {
+      const res = await fetch(`${API_BASE_URL}/api/appointments`, {
         method: "POST",
         headers: { Authorization: `Bearer ${user.token}` }, 
         body: formData,
