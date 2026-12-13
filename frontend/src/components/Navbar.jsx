@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";// Developed by Hasan Jakariya
 import { HeartPulse } from "lucide-react";
 
 export default function Navbar() {

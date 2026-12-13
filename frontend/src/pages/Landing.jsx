@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";// Developed by Hasan Jakariya
 import Navbar from "../components/Navbar";
 import { ShieldCheck, Clock, Smartphone, Layers, ArrowRight } from "lucide-react";
 
