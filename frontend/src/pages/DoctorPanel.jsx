@@ -17,7 +17,7 @@ export default function DoctorPanel() {
   useEffect(() => {
     const fetchDoctorAppts = async () => {
       try {
-        const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/doctor-appointments", {
+        const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/doctor-appointments", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) setAppointments(await res.json());
@@ -52,7 +52,7 @@ export default function DoctorPanel() {
       }
     }
 
-    const res = await fetch("http:///hms-backend-yh4s.onrender.comapi/admin/records", {
+    const res = await fetch("https:///hms-backend-yh4s.onrender.comapi/admin/records", {
       method: "POST",
       headers: { Authorization: `Bearer ${user.token}` },
       body: formData,
