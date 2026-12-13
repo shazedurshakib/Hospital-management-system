@@ -1,38 +1,41 @@
-import { useState, useEffect } from "react";// Developed by Mashruba Mahbub
+import { useState, useEffect } from "react"; // Developed by Mashruba Mahbub
 import { useAuth } from "../context/AuthContext";
 import { FilePlus, Pill, CreditCard, CalendarDays, Image as ImageIcon, X, Upload, Stethoscope } from "lucide-react";
 
 export default function DoctorPanel() {
   const { user } = useAuth();
-  const [appointments, setAppointments] = useState([]); // ডাক্তারের সব অ্যাপয়েন্টমেন্ট
+  const [appointments, setAppointments] = useState([]); 
   const [selectedPatient, setSelectedPatient] = useState(""); 
-  const [selectedPatientName, setSelectedPatientName] = useState(""); // হেডারে দেখানোর জন্য
+  const [selectedPatientName, setSelectedPatientName] = useState(""); 
   
   const [recordForm, setRecordForm] = useState({ title: "", type: "Lab Report", date: "", details: "", files: null });
   const [prescMedicines, setPrescMedicines] = useState([{ name: "", dose: "", duration: "" }]);
   const [invoiceForm, setInvoiceForm] = useState({ description: "", amount: "", date: new Date().toISOString().split("T")[0] });
   const [msg, setMsg] = useState("");
 
+  // ⬇️ এক জায়গায় Base URL সেট করে নিলাম ⬇️
+  const API_BASE_URL = "https://hms-backend-yh4s.onrender.com";
+
   // ১. ডাক্তারের সব অ্যাপয়েন্টমেন্ট লোড করা
   useEffect(() => {
     const fetchDoctorAppts = async () => {
       try {
-        const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/doctor-appointments", {
+        const res = await fetch(`${API_BASE_URL}/api/admin/doctor-appointments`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) setAppointments(await res.json());
       } catch (error) {
-        console.error(error);
+        console.error("Error fetching appointments:", error);
       }
     };
-    fetchDoctorAppts();
+    if (user) fetchDoctorAppts();
   }, [user]);
 
   // রোগী সিলেক্ট করার ফাংশন
   const handleSelectPatient = (patientId, patientName) => {
     setSelectedPatient(patientId);
     setSelectedPatientName(patientName);
-    setMsg(""); // মেসেজ ক্লিয়ার
+    setMsg(""); 
   };
 
   // ২. রেকর্ড তৈরি করা
@@ -46,55 +49,82 @@ export default function DoctorPanel() {
     formData.append("type", recordForm.type);
     formData.append("date", recordForm.date);
     formData.append("details", recordForm.details);
+    
     if (recordForm.files) {
       for (let i = 0; i < recordForm.files.length; i++) {
         formData.append("images", recordForm.files[i]); 
       }
     }
 
-    const res = await fetch("https:///hms-backend-yh4s.onrender.comapi/admin/records", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${user.token}` },
-      body: formData,
-    });
+    try {
+      // ⬇️ এখানে লিংকের ভুলটি ঠিক করা হয়েছে ⬇️
+      const res = await fetch(`${API_BASE_URL}/api/admin/records`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${user.token}` },
+        body: formData,
+      });
 
-    if (res.ok) { 
-      setMsg(`Medical Record created for ${selectedPatientName}!`); 
-      setRecordForm({ title: "", type: "Lab Report", date: "", details: "", files: null }); 
-    } else {
-      setMsg("Failed to create record!");
+      if (res.ok) { 
+        setMsg(`Medical Record created for ${selectedPatientName}!`); 
+        setRecordForm({ title: "", type: "Lab Report", date: "", details: "", files: null }); 
+      } else {
+        const data = await res.json();
+        alert(data.message || "Failed to create record. Check console.");
+        setMsg("Failed to create record!");
+      }
+    } catch (error) {
+      console.error("CREATE RECORD ERROR:", error);
+      alert("Network Error: Server might be waking up. Please try again.");
     }
   };
 
   // ৩. প্রেসক্রিপশন তৈরি করা
   const handleCreatePrescription = async (e) => {
     e.preventDefault();
-    const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/prescriptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
-      body: JSON.stringify({ 
-        patientId: selectedPatient, 
-        doctor: user.name, 
-        medicines: prescMedicines 
-      }),
-    });
-    if (res.ok) { 
-      setMsg(`Prescription created for ${selectedPatientName}!`); 
-      setPrescMedicines([{ name: "", dose: "", duration: "" }]); 
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/prescriptions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ 
+          patientId: selectedPatient, 
+          doctor: user.name, 
+          medicines: prescMedicines 
+        }),
+      });
+      
+      if (res.ok) { 
+        setMsg(`Prescription created for ${selectedPatientName}!`); 
+        setPrescMedicines([{ name: "", dose: "", duration: "" }]); 
+      } else {
+        const data = await res.json();
+        alert(data.message || "Failed to create prescription.");
+      }
+    } catch (error) {
+      console.error("CREATE PRESCRIPTION ERROR:", error);
+      alert("Network Error: Please try again.");
     }
   };
 
   // ৪. ইনভয়েস তৈরি করা
   const handleCreateInvoice = async (e) => {
     e.preventDefault();
-    const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/invoices", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
-      body: JSON.stringify({ ...invoiceForm, patientId: selectedPatient, patientName: selectedPatientName }),
-    });
-    if (res.ok) { 
-      setMsg(`Invoice created for ${selectedPatientName}!`); 
-      setInvoiceForm({ description: "", amount: "", date: new Date().toISOString().split("T")[0] }); 
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/invoices`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ ...invoiceForm, patientId: selectedPatient, patientName: selectedPatientName }),
+      });
+      
+      if (res.ok) { 
+        setMsg(`Invoice created for ${selectedPatientName}!`); 
+        setInvoiceForm({ description: "", amount: "", date: new Date().toISOString().split("T")[0] }); 
+      } else {
+        const data = await res.json();
+        alert(data.message || "Failed to generate invoice.");
+      }
+    } catch (error) {
+      console.error("CREATE INVOICE ERROR:", error);
+      alert("Network Error: Please try again.");
     }
   };
 
@@ -119,7 +149,7 @@ export default function DoctorPanel() {
 
       {msg && <div className="bg-emerald-500/20 text-emerald-400 p-3 rounded-xl border border-emerald-500/30 text-sm">{msg}</div>}
 
-      {/* ⬇️ ১. ডাক্তারের সব অ্যাপয়েন্টমেন্টের টেবিল ⬇️ */}
+      {/* ডাক্তারের সব অ্যাপয়েন্টমেন্টের টেবিল */}
       <div className="card">
         <h2 className="font-semibold flex items-center gap-2 text-white mb-4">
           <CalendarDays className="h-5 w-5 text-teal-400" /> My Appointments
@@ -168,7 +198,7 @@ export default function DoctorPanel() {
         </div>
       </div>
 
-      {/* ⬇️ ২. রোগী সিলেক্ট করলে ফর্মগুলো দেখাবে ⬇️ */}
+      {/* রোগী সিলেক্ট করলে ফর্মগুলো দেখাবে */}
       {selectedPatient && (
         <div className="space-y-4 border-t border-white/10 pt-6">
           <div className="flex items-center justify-between bg-teal-500/10 border border-teal-500/20 p-4 rounded-xl">
