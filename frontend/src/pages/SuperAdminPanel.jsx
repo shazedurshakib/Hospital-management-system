@@ -10,21 +10,25 @@ export default function SuperAdminPanel() {
   const [msg, setMsg] = useState("");
   const [isError, setIsError] = useState(false);
 
-  // ⬇️ ভেরিয়েবলে লিংকটি সেট করে নিলাম ⬇️
   const API_BASE_URL = "https://hms-backend-yh4s.onrender.com"; 
 
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "doctor", specialty: "" });
 
-  // ইউজার লিস্ট লোড করা
   const fetchUsers = async (role) => {
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users?role=${role}`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
-      if (res.ok) setUsersList(await res.json());
+      
+      if (res.ok) {
+        setUsersList(await res.json());
+      } else {
+        console.error("Failed to fetch users:", res.status);
+        setUsersList([]); // খালি করে দেওয়া হলো
+      }
     } catch (err) {
-      console.error(err);
+      console.error("Network error fetching users:", err);
     } finally {
       setLoading(false);
     }
@@ -34,11 +38,11 @@ export default function SuperAdminPanel() {
     fetchUsers(activeTab);
   }, [activeTab]);
 
-  // নতুন ইউজার তৈরি
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setMsg("");
     setIsError(false);
+    setLoading(true);
     
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users`, {
@@ -55,16 +59,17 @@ export default function SuperAdminPanel() {
         fetchUsers(activeTab); 
       } else {
         setIsError(true);
-        setMsg(data.message || "Failed to create user. Check if email already exists.");
+        setMsg(data.message || "Failed to create user. Email might already exist.");
       }
     } catch (err) {
       console.error("CREATE USER ERROR:", err);
       setIsError(true);
-      setMsg("Network Error: Server might be waking up. Please wait a moment and try again.");
+      setMsg("Network Error: Server might be waking up. Please wait 1 minute and try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ইউজার ডিলিট
   const handleDeleteUser = async (id) => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
     try {
@@ -84,7 +89,7 @@ export default function SuperAdminPanel() {
         <ShieldPlus className="h-6 w-6 text-rose-500" /> Super Admin Dashboard
       </h1>
 
-      {/* ⬇️ সাকসেস বা এরর মেসেজ সুন্দরভাবে দেখানোর ব্যবস্থা ⬇️ */}
+      {/* ⬇️ এরর বা সাকসেস মেসেজ সুন্দরভাবে দেখানোর ব্যবস্থা ⬇️ */}
       {msg && (
         <div className={`p-3 rounded-xl border text-sm ${isError ? "bg-rose-500/20 text-rose-400 border-rose-500/30" : "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"}`}>
           {msg}
@@ -104,7 +109,9 @@ export default function SuperAdminPanel() {
             <input required className="input" placeholder="Specialty (e.g., Cardiology)" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} />
           )}
 
-          <button className="btn-primary w-full">Create Account</button>
+          <button type="submit" disabled={loading} className="btn-primary w-full">
+            {loading ? "Creating..." : "Create Account"}
+          </button>
         </form>
 
         <div className="card md:col-span-2">
@@ -133,7 +140,7 @@ export default function SuperAdminPanel() {
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
+                {loading && usersList.length === 0 ? (
                   <tr><td colSpan="4" className="text-center py-4 text-slate-500">Loading...</td></tr>
                 ) : usersList.length === 0 ? (
                   <tr><td colSpan="4" className="text-center py-4 text-slate-500">No {activeTab}s found.</td></tr>
