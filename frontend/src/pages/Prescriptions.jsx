@@ -5,11 +5,10 @@ import { useAuth } from "../context/AuthContext";
 export default function Prescriptions() {
   const { user } = useAuth();
   const [prescriptions, setPrescriptions] = useState([]);
-
   useEffect(() => {
     const fetchPrescriptions = async () => {
-      try {127.0.0.1:5000
-        const res = await fetch("http:///api/prescriptions", {
+      try {
+        const res = await fetch("https://hms-backend-yh4s.onrender.com/api/prescriptions", {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         if (res.ok) {
@@ -22,7 +21,6 @@ export default function Prescriptions() {
     };
     if (user) fetchPrescriptions();
   }, [user]);
-
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold text-white">Prescriptions</h1>
