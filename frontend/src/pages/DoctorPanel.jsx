@@ -69,7 +69,7 @@ export default function DoctorPanel() {
   // ৩. প্রেসক্রিপশন তৈরি করা
   const handleCreatePrescription = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/prescriptions", {
+    const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/prescriptions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ 
@@ -87,7 +87,7 @@ export default function DoctorPanel() {
   // ৪. ইনভয়েস তৈরি করা
   const handleCreateInvoice = async (e) => {
     e.preventDefault();
-    const res = await fetch("http://hms-backend-yh4s.onrender.com/api/admin/invoices", {
+    const res = await fetch("https://hms-backend-yh4s.onrender.com/api/admin/invoices", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
       body: JSON.stringify({ ...invoiceForm, patientId: selectedPatient, patientName: selectedPatientName }),
