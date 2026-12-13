@@ -21,13 +21,18 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// ⬇️ CORS কনফিগারেশন (ব্র্যাকেট এবং কমা ঠিক করা হয়েছে) ⬇️
+// ⬇️ ডাইনামিক CORS (যেকোনো Vercel লিংক অটোমেটিক Allow করবে) ⬇️
 app.use(cors({
-  origin: [
-    "https://hospital-management-system-ut32.vercel.app",
-    "https://hospital-management-system-woad.vercel.app",
-    "http://localhost:5173"
-  ], // ⬅️ এই ] এবং , অংশটি মিসিং ছিল
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    
+    // যদি লিংকের শেষে .vercel.app থাকে অথবা লোকালহোস্ট হয়
+    if (origin.endsWith('.vercel.app') || origin === "http://localhost:5173") {
+      return callback(null, true);
+    } else {
+      return callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
@@ -39,9 +44,7 @@ app.use(express.urlencoded({ extended: false }));
 // uploads ফোল্ডার পাবলিক করা
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// ==========================================
-// ⬇️ সব রাউট app.listen এর আগে ⬇️
-// ==========================================
+// সব রাউট
 app.use("/api/auth", authRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/records", recordRoutes);
